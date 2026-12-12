@@ -56,6 +56,7 @@ import { useSettingsStore } from '@/stores/settings';
 import { useUserStore } from '@/stores/user';
 import type { ContentVersionMaybeNew, ContentVersionWithType } from '@/types/versions';
 import { isCollectionInactive } from '@/utils/collection-status';
+import { filterNestedValidationErrors } from '@/utils/filter-nested-validation-errors';
 import { getDefaultValuesFromFields } from '@/utils/get-default-values-from-fields';
 import { getCollectionRoute, getItemRoute } from '@/utils/get-route';
 import { mergeItemData } from '@/utils/merge-item-data';
@@ -198,6 +199,7 @@ const {
 	refreshSignal,
 	getItem,
 	validationErrors: itemValidationErrors,
+	nestedValidationErrors,
 } = useItem(collection, primaryKeyParam, currentVersion, isItemlessVersion);
 
 provideRefreshSignal(refreshSignal);
@@ -856,7 +858,7 @@ function usePublishActions() {
 		fields: string[];
 		deleteOnPublish: boolean;
 	}) {
-		if (!runClientValidation()) {
+		if (!runClientValidation(opts.fields)) {
 			comparisonModalActive.value = false;
 			return;
 		}
@@ -925,6 +927,8 @@ function usePublishActions() {
 		const mainHash = pendingOverwriteHash.value;
 
 		try {
+			if (!runClientValidation()) return;
+
 			const newItemKey = await publishVersion(version.id, { mainHash });
 			if (!newItemKey) return;
 
@@ -939,13 +943,14 @@ function usePublishActions() {
 		}
 	}
 
-	function runClientValidation(): boolean {
+	function runClientValidation(publishedFields?: string[]): boolean {
 		const defaultValues = getDefaultValuesFromFields(fields);
 		const payloadToValidate = mergeItemData(defaultValues.value, item.value ?? {}, edits.value);
 		const fieldsToValidate = pushGroupOptionsDown(fields.value);
 		const clientErrors = validateItem(payloadToValidate, fieldsToValidate, false, false, currentVersion.value);
-		versionValidationErrors.value = clientErrors;
-		return clientErrors.length === 0;
+		const nestedErrors = filterNestedValidationErrors(nestedValidationErrors.value, publishedFields);
+		versionValidationErrors.value = [...clientErrors, ...nestedErrors];
+		return versionValidationErrors.value.length === 0;
 	}
 
 	async function publishItemlessAndNavigate(versionId: PrimaryKey, quit: boolean) {

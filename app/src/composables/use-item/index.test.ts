@@ -219,6 +219,28 @@ describe('Save As Copy', () => {
 	});
 });
 
+describe('nestedValidationErrors', () => {
+	test('should expose the errors reported by nested interfaces', async () => {
+		const { useNestedValidation } = await import('@/composables/use-nested-validation');
+		const nestedError = { field: 'translations.en-US.title', type: 'required' };
+
+		vi.mocked(useNestedValidation).mockReturnValueOnce({
+			nestedValidationErrors: computed(() => [nestedError]),
+			resetNestedValidationErrors: vi.fn(),
+		});
+
+		vi.mocked(useCollection).mockReturnValue({
+			info: computed(() => ({ collection: 'test', meta: null }) as unknown as AppCollection),
+			primaryKeyField: computed(() => ({ field: 'id' }) as Field),
+			fields: computed(() => []),
+		} as any);
+
+		const { nestedValidationErrors } = useItem(ref('test'), ref(1));
+
+		expect(nestedValidationErrors.value).toEqual([nestedError]);
+	});
+});
+
 describe('isArchived', () => {
 	const mockPrimaryKeyField = {
 		field: 'id',

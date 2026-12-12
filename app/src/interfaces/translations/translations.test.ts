@@ -20,10 +20,12 @@ const relationInfo = {
 	relatedCollection: { collection: 'languages' },
 } as any;
 
-const fields = [
+const defaultFields = [
 	{ field: 'title', type: 'string', meta: { hidden: false, readonly: false } },
 	{ field: 'status', type: 'string', meta: { hidden: false, readonly: false } },
 ];
+
+const fields: Record<string, any>[] = [...defaultFields];
 
 const displayItems = ref<Record<string, any>[]>([]);
 const fetchedItems = ref<Record<string, any>[]>([]);
@@ -41,9 +43,11 @@ vi.mock('@/ai/stores/use-ai', () => ({
 	useAiStore: () => aiState,
 }));
 
+const updateNestedValidationErrors = vi.hoisted(() => vi.fn());
+
 vi.mock('@/composables/use-nested-validation', () => ({
 	useInjectNestedValidation: () => ({
-		updateNestedValidationErrors: vi.fn(),
+		updateNestedValidationErrors,
 	}),
 }));
 
@@ -206,6 +210,7 @@ beforeEach(() => {
 	updateSpy.mockReset();
 	createSpy.mockReset();
 	getItemEdits.mockReset();
+	updateNestedValidationErrors.mockReset();
 	translationJobCallbacks.applyTranslatedFields = undefined;
 });
 
@@ -276,6 +281,36 @@ describe('translations', () => {
 
 		for (const form of wrapper.findAll('[data-testid="translation-form"]')) {
 			expect(form.attributes('data-keep-behind')).toBe('true');
+		}
+	});
+});
+
+describe('nested validation', () => {
+	const requiredTitleFields = [
+		{ field: 'title', type: 'string', meta: { hidden: false, readonly: false, required: true } },
+		{ field: 'status', type: 'string', meta: { hidden: false, readonly: false } },
+	];
+
+	test('does not report errors of a translation marked for deletion', async () => {
+		fields.splice(0, fields.length, ...requiredTitleFields);
+
+		try {
+			const wrapper = mountTranslations();
+			const invalidTranslation = { id: 7, title: null, languages_code: { code: 'fr' }, $index: 0 };
+
+			displayItems.value = [{ ...invalidTranslation, $type: 'deleted' }];
+			await wrapper.vm.$nextTick();
+
+			expect(updateNestedValidationErrors).toHaveBeenLastCalledWith('translations', []);
+
+			displayItems.value = [{ ...invalidTranslation, $type: 'updated' }];
+			await wrapper.vm.$nextTick();
+
+			expect(updateNestedValidationErrors).toHaveBeenLastCalledWith('translations', [
+				expect.objectContaining({ field: 'translations.fr.title' }),
+			]);
+		} finally {
+			fields.splice(0, fields.length, ...defaultFields);
 		}
 	});
 });

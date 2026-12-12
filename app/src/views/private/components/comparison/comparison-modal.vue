@@ -14,6 +14,7 @@ import VForm from '@/components/v-form/v-form.vue';
 import VIcon from '@/components/v-icon/v-icon.vue';
 import VSkeletonLoader from '@/components/v-skeleton-loader.vue';
 import { CollabContext } from '@/composables/use-collab';
+import { useNestedValidation } from '@/composables/use-nested-validation';
 import type { Revision } from '@/types/revisions';
 import type { ContentVersionWithType } from '@/types/versions';
 
@@ -42,6 +43,9 @@ const emit = defineEmits<{
 const { t } = useI18n();
 
 const { deleteVersionsAllowed, collection, primaryKey, mode, currentVersion, revisions, currentCollab } = toRefs(props);
+
+// The read-only comparison forms must not overwrite the nested validation errors of the item being published
+useNestedValidation();
 
 const compareToOption = ref<'Previous' | 'Latest'>('Previous');
 const showDifferencesOnly = ref(false);

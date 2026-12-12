@@ -48,6 +48,7 @@ type UsableItem<T extends Item> = {
 	saveAsCopy: () => Promise<PrimaryKey | null>;
 	getItem: (opts?: { silent?: boolean }) => Promise<void>;
 	validationErrors: Ref<any[]>;
+	nestedValidationErrors: ComputedRef<any[]>;
 };
 
 function coerceArchiveValue(value: string | null): string | boolean | null {
@@ -146,6 +147,7 @@ export function useItem<T extends Item>(
 		saveAsCopy,
 		getItem,
 		validationErrors,
+		nestedValidationErrors,
 	};
 
 	async function getItem(opts?: { silent?: boolean }) {

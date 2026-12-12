@@ -369,6 +369,8 @@ function useNestedValidation() {
 		const errorsMap: Record<string, any> = {};
 
 		updatedDisplayItems?.forEach((item) => {
+			if (item.$type === 'deleted') return;
+
 			const langField = relationInfo.value?.junctionField.field;
 			const relatedPKField = relationInfo.value?.relatedPrimaryKeyField.field;
 			if (!langField || !relatedPKField) return;

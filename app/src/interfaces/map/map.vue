@@ -223,12 +223,9 @@ function setupMap(): () => void {
 			map.on('mousemove', layer, updateTooltip);
 			map.on('mouseleave', layer, updateTooltip);
 		}
-
-		window.addEventListener('keydown', handleKeyDown);
 	});
 
 	return () => {
-		window.removeEventListener('keydown', handleKeyDown);
 		map.remove();
 	};
 }
@@ -451,12 +448,6 @@ function handleDrawUpdate() {
 		emit('input', null);
 	} else {
 		emit('input', serialize(currentGeometry as any));
-	}
-}
-
-function handleKeyDown(event: any) {
-	if ([8, 46].includes(event.keyCode)) {
-		controls.draw.trash();
 	}
 }
 </script>

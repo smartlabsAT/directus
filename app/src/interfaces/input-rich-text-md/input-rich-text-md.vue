@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useShortcut } from '@directus/composables';
+import { type ShortcutOptions, useShortcut } from '@directus/composables';
 import CodeMirror from 'codemirror';
 import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { Alteration, applyEdit, CustomSyntax } from './edits';
@@ -188,18 +188,22 @@ const table = reactive({
 });
 
 const percRemaining = computed(() => percentage(count.value, props.softLength) ?? 100);
-useShortcut('meta+b', () => edit('bold'), markdownInterface);
-useShortcut('meta+i', () => edit('italic'), markdownInterface);
-useShortcut('meta+k', () => edit('link'), markdownInterface);
-useShortcut('meta+alt+d', () => edit('strikethrough'), markdownInterface);
-useShortcut('meta+alt+q', () => edit('blockquote'), markdownInterface);
-useShortcut('meta+alt+c', () => edit('code'), markdownInterface);
-useShortcut('meta+alt+1', () => edit('heading', { level: 1 }), markdownInterface);
-useShortcut('meta+alt+2', () => edit('heading', { level: 2 }), markdownInterface);
-useShortcut('meta+alt+3', () => edit('heading', { level: 3 }), markdownInterface);
-useShortcut('meta+alt+4', () => edit('heading', { level: 4 }), markdownInterface);
-useShortcut('meta+alt+5', () => edit('heading', { level: 5 }), markdownInterface);
-useShortcut('meta+alt+6', () => edit('heading', { level: 6 }), markdownInterface);
+// Formatting only applies while the text of this editor has the focus: while nothing has the focus, it would change
+// every mounted editor at once, like one hidden in a collapsed group
+const shortcutOptions: ShortcutOptions = { requireFocus: true };
+
+useShortcut('meta+b', () => edit('bold'), codemirrorEl, shortcutOptions);
+useShortcut('meta+i', () => edit('italic'), codemirrorEl, shortcutOptions);
+useShortcut('meta+k', () => edit('link'), codemirrorEl, shortcutOptions);
+useShortcut('meta+alt+d', () => edit('strikethrough'), codemirrorEl, shortcutOptions);
+useShortcut('meta+alt+q', () => edit('blockquote'), codemirrorEl, shortcutOptions);
+useShortcut('meta+alt+c', () => edit('code'), codemirrorEl, shortcutOptions);
+useShortcut('meta+alt+1', () => edit('heading', { level: 1 }), codemirrorEl, shortcutOptions);
+useShortcut('meta+alt+2', () => edit('heading', { level: 2 }), codemirrorEl, shortcutOptions);
+useShortcut('meta+alt+3', () => edit('heading', { level: 3 }), codemirrorEl, shortcutOptions);
+useShortcut('meta+alt+4', () => edit('heading', { level: 4 }), codemirrorEl, shortcutOptions);
+useShortcut('meta+alt+5', () => edit('heading', { level: 5 }), codemirrorEl, shortcutOptions);
+useShortcut('meta+alt+6', () => edit('heading', { level: 6 }), codemirrorEl, shortcutOptions);
 
 function onImageUpload(image: any) {
 	if (!codemirror) return;

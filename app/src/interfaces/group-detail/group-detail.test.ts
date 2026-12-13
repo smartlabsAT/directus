@@ -78,6 +78,18 @@ describe('group detail interface', () => {
 
 		expect(wrapper.findComponent(VDivider).classes()).not.toContain('edited');
 	});
+
+	it('should keep its fields mounted after closing once opened', async () => {
+		wrapper = mount(GroupDetail, {
+			global: { ...global, stubs: { ...global.stubs, VForm: { template: '<div class="group-form" />' } } },
+			props: { ...props, start: 'open' },
+		});
+
+		await wrapper.find('.toggle-btn').trigger('click');
+
+		expect(wrapper.findComponent(VDetail).props('modelValue')).toBe(false);
+		expect(wrapper.find('.group-form').exists()).toBe(true);
+	});
 });
 
 describe('group detail comparison indicator', () => {

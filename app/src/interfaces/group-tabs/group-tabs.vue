@@ -108,6 +108,7 @@ function useComputedGroup() {
 	<TabsRoot
 		v-if="visibleFields.length > 0"
 		v-model="activeTab"
+		:unmount-on-hide="false"
 		class="group-tabs"
 		:class="{ fill: fillWidth }"
 		:dir="direction"
@@ -132,6 +133,7 @@ function useComputedGroup() {
 			:fields="fields"
 			:values="groupValues"
 			:initial-values="initialValues"
+			:active="activeTab === tabField.field"
 			:disabled="disabled"
 			:non-editable="nonEditable"
 			:batch-mode="batchMode"

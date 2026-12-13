@@ -63,4 +63,18 @@ describe('group-accordion', () => {
 		const form = wrapper.findComponent(VForm);
 		expect(form.props('version')).toEqual(version);
 	});
+
+	it('keeps the fields of a section mounted after it closes', async () => {
+		const wrapper = mount(GroupAccordion, {
+			props: { ...baseProps, start: 'first' },
+			global: { ...global, stubs: { ...global.stubs, VItemGroup: false, VItem: false } },
+		});
+
+		expect(wrapper.findComponent(VForm).exists()).toBe(true);
+
+		await wrapper.find('.label').trigger('click');
+
+		expect(wrapper.find('.label').classes()).not.toContain('active');
+		expect(wrapper.findComponent(VForm).exists()).toBe(true);
+	});
 });

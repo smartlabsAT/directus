@@ -6,6 +6,7 @@ import { computed } from 'vue';
 import type { ComparisonContext } from '@/components/v-form/types';
 import VForm from '@/components/v-form/v-form.vue';
 import { CollabContext } from '@/composables/use-collab';
+import { useVisited } from '@/composables/use-visited';
 import { getFieldsInGroup } from '@/utils/get-fields-in-group';
 
 const props = withDefaults(
@@ -26,6 +27,8 @@ const props = withDefaults(
 		rawEditorEnabled?: boolean;
 		group: string;
 		direction?: string;
+		/** The tab is the selected one */
+		active?: boolean;
 	}>(),
 	{
 		batchActiveFields: () => [],
@@ -46,11 +49,14 @@ const fieldsInSection = computed(() => {
 
 	return fields;
 });
+
+const visited = useVisited(() => props.active);
 </script>
 
 <template>
 	<TabsContent :value="field.field" class="tab-content">
 		<VForm
+			v-if="visited"
 			:initial-values="initialValues"
 			:fields="fieldsInSection"
 			:model-value="values"

@@ -7,10 +7,13 @@ const props = withDefaults(
 		xAxis?: boolean;
 		/** Add a custom class to the element that is expanded */
 		expandedParentClass?: string;
+		/** The content is toggled with v-show (and may be mounted with v-if once), so only v-show runs the hooks */
+		persisted?: boolean;
 	}>(),
 	{
 		xAxis: false,
 		expandedParentClass: '',
+		persisted: false,
 	},
 );
 
@@ -29,7 +32,7 @@ const methods = ExpandMethods(props.expandedParentClass, props.xAxis, emit);
 </script>
 
 <template>
-	<Transition name="expand-transition" mode="in-out" v-on="methods">
+	<Transition name="expand-transition" mode="in-out" :persisted="persisted" v-on="methods">
 		<slot />
 	</Transition>
 </template>

@@ -3,7 +3,7 @@ import { Field, ValidationError } from '@directus/types';
 import { merge } from 'lodash-es';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import TransitionExpand from '@/components/transition/expand.vue';
+import AccordionSectionContent from './accordion-section-content.vue';
 import VChip from '@/components/v-chip.vue';
 import type { ComparisonContext } from '@/components/v-form/types';
 import VForm from '@/components/v-form/v-form.vue';
@@ -124,30 +124,28 @@ function useComparisonIndicator() {
 					<VIcon v-if="!active && validationMessage" v-tooltip="validationMessage" class="warning" name="error" small />
 				</button>
 
-				<TransitionExpand>
-					<div v-if="active">
-						<VForm
-							class="fields"
-							:initial-values="initialValues"
-							:fields="fieldsInSection"
-							:model-value="values"
-							:primary-key="primaryKey"
-							:group="group"
-							:validation-errors="validationErrors"
-							:loading="loading"
-							:batch-mode="batchMode"
-							:disabled="disabled"
-							:non-editable="nonEditable"
-							:comparison="comparison"
-							:collab-context="collabContext"
-							:direction="direction"
-							:version="version"
-							:show-no-visible-fields="false"
-							:show-validation-errors="false"
-							@update:model-value="$emit('apply', $event)"
-						/>
-					</div>
-				</TransitionExpand>
+				<AccordionSectionContent :active="active">
+					<VForm
+						class="fields"
+						:initial-values="initialValues"
+						:fields="fieldsInSection"
+						:model-value="values"
+						:primary-key="primaryKey"
+						:group="group"
+						:validation-errors="validationErrors"
+						:loading="loading"
+						:batch-mode="batchMode"
+						:disabled="disabled"
+						:non-editable="nonEditable"
+						:comparison="comparison"
+						:collab-context="collabContext"
+						:direction="direction"
+						:version="version"
+						:show-no-visible-fields="false"
+						:show-validation-errors="false"
+						@update:model-value="$emit('apply', $event)"
+					/>
+				</AccordionSectionContent>
 			</div>
 		</template>
 	</VItem>

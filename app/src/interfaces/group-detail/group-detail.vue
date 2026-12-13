@@ -128,6 +128,7 @@ function useComparisonIndicator() {
 	<VDetail
 		v-model="detailOpen"
 		:start-open="start === 'open'"
+		keep-mounted
 		class="group-detail"
 		:class="{
 			'indicator-active': isComparisonIndicatorActive,

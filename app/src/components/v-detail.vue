@@ -3,18 +3,22 @@ import { computed, ref } from 'vue';
 import TransitionExpand from '@/components/transition/expand.vue';
 import VDivider from '@/components/v-divider.vue';
 import VIcon from '@/components/v-icon/v-icon.vue';
+import { useVisited } from '@/composables/use-visited';
 
 interface Props {
 	modelValue?: boolean;
 	label?: string;
 	startOpen?: boolean;
 	disabled?: boolean;
+	/** Keep the content mounted while closed once it was opened, so its interfaces keep their state */
+	keepMounted?: boolean;
 }
 
 const props = withDefaults(defineProps<Props>(), {
 	modelValue: undefined,
 	startOpen: false,
 	disabled: false,
+	keepMounted: false,
 });
 
 const emit = defineEmits(['update:modelValue']);
@@ -34,6 +38,8 @@ const internalActive = computed({
 		emit('update:modelValue', newActive);
 	},
 });
+
+const visited = useVisited(internalActive);
 
 function enable() {
 	internalActive.value = true;
@@ -58,7 +64,12 @@ function toggle() {
 				</VDivider>
 			</button>
 		</slot>
-		<TransitionExpand>
+		<TransitionExpand v-if="keepMounted" persisted>
+			<div v-if="visited" v-show="internalActive" class="content">
+				<slot />
+			</div>
+		</TransitionExpand>
+		<TransitionExpand v-else>
 			<div v-if="internalActive" class="content">
 				<slot />
 			</div>

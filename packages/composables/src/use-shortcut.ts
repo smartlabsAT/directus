@@ -31,12 +31,21 @@ function attachGlobalListeners() {
 	});
 }
 
+export interface ShortcutOptions {
+	/**
+	 * Only run while the reference element or an element inside it has the focus. By default the shortcut also runs
+	 * while nothing has the focus.
+	 */
+	requireFocus?: boolean;
+}
+
 export function useShortcut(
 	shortcuts: string | string[],
 	handler: ShortcutHandler,
 	reference: Ref<HTMLElement | undefined> | Ref<ComponentPublicInstance | undefined> = ref(
 		document.body,
 	) as Ref<HTMLElement>,
+	options: ShortcutOptions = {},
 ): void {
 	const callback: ShortcutHandler = (event, cancelNext) => {
 		if (!reference.value) return;
@@ -45,7 +54,7 @@ export function useShortcut(
 		if (
 			document.activeElement === ref ||
 			ref.contains(document.activeElement) ||
-			document.activeElement === document.body
+			(!options.requireFocus && document.activeElement === document.body)
 		) {
 			event.preventDefault();
 			return handler(event, cancelNext);
